@@ -364,3 +364,7 @@ USE_CPU=1 python scan_secrets_ia.py
 ---
 
 *Local threat detection. No cloud. No telemetry. Full control.*
+
+## License
+
+See [LICENSING.md](LICENSING.md) for file-level licensing scope.
