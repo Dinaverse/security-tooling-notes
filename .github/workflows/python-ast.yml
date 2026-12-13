@@ -1,0 +1,49 @@
+name: Python AST Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Python ${{ matrix.python-version }} — AST validation
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate maintained Python source without importing or executing it
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+
+          files = [
+              Path("scan_secrets_ia.py"),
+              Path("scan_secrets_ia_pro.py"),
+              Path("security_tool_bridge.py"),
+          ]
+
+          for path in files:
+              if not path.is_file():
+                  raise SystemExit(f"Missing maintained source file: {path}")
+              ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+              print(f"OK: {path}")
+
+          print(f"Validated {len(files)} Python source file(s).")
+          PY
